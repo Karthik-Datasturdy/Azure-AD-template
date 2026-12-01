@@ -1,0 +1,51 @@
+/* "Sign in with Microsoft" styles. Import once in app/layout.tsx:  import './azure-ad.css';
+   Uses your design tokens when they exist (var(--name, fallback)), plain values otherwise. */
+
+.azure-ad-signin { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.azure-ad-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--fg-4, #8a94a6);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.azure-ad-divider::before, .azure-ad-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border-1, #e3e7ee);
+}
+.azure-ad-btn {
+  height: 40px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg-canvas, #ffffff);
+  color: var(--fg-1, #1a1a1a);
+  border: 1px solid var(--border-2, #cfd6e0);
+  border-radius: var(--radius-md, 8px);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.azure-ad-btn:hover:not(:disabled) { background: var(--bg-sunken, #f3f5f8); border-color: var(--border-strong, #9aa5b5); }
+.azure-ad-btn:focus-visible { outline: 2px solid var(--blue-500, #1e5fbf); outline-offset: 2px; }
+.azure-ad-btn:disabled { opacity: 0.6; cursor: progress; }
+.azure-ad-logo { width: 18px; height: 18px; flex: none; }
+
+/* callback page */
+.azure-ad-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.azure-ad-callback { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; max-width: 380px; }
+.azure-ad-callback-text { margin: 0; font-size: 15px; color: var(--fg-2, #4a5568); }
+.azure-ad-callback-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--error-500, #c13b3b);
+  background: var(--error-100, #fbe9e9);
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+.azure-ad-callback-link { font-size: 13px; color: var(--fg-link, #1e5fbf); }
