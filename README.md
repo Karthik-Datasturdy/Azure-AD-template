@@ -16,8 +16,8 @@ azure-ad-template/
 ├── backend/
 │   ├── azure_ad/                     ← copy as is (do not edit)
 │   ├── azure_sso.py                  ← copy and EDIT 3 marked places
-│   ├── add_azure_oid.sql             ← database column (plain SQL)
-│   ├── alembic_add_azure_oid.py      ← same column as an Alembic migration
+│   ├── add_azure_oid.sql             ← adds the azure_oid column (plain SQL)  ─┐ use ONE
+│   ├── alembic_add_azure_oid.py      ← the same change, as an Alembic file    ─┘ of these
 │   ├── tests/test_azure_ad.py        ← copy, run it to check the setup
 │   └── env.example                   ← lines to add to backend/.env
 └── frontend/
@@ -63,16 +63,32 @@ Nothing else is needed in Azure. (The default *User.Read* permission is enough.)
 uv add msal          # or: pip install msal   (and add "msal" to requirements.txt)
 ```
 
-**2.3 Add the database column.** It stores each user's permanent Microsoft id, filled in on their
-first Microsoft login. Use one of these:
-- **Alembic:** copy `alembic_add_azure_oid.py` into `alembic/versions/`, set `down_revision` to
-  your latest revision (`alembic heads` shows it), then run `alembic upgrade head`.
-- **No Alembic:** run `add_azure_oid.sql` on your database.
+**2.3 Add the database column.** A new column `azure_oid` on your users table stores each user's
+permanent Microsoft id, filled in on their first Microsoft login. Both files below make the same
+change; use **one**:
+- **Your project uses Alembic:** copy `alembic_add_azure_oid.py` into `alembic/versions/`, set
+  `TABLE` (your users table name) and `down_revision` (your latest revision, shown by
+  `alembic heads`), then run `alembic upgrade head`.
+- **No Alembic:** run `add_azure_oid.sql` on your database (PostgreSQL; SQL Server and MySQL
+  versions are in the file).
+
+> **Your users table has a different name** (for example `accounts` or `app_user`)?
+> Use the same name in these places:
+>
+> | File | Change |
+> |---|---|
+> | `azure_sso.py` | `USERS_TABLE = "users"`, and the column names `ID`, `EMAIL`, `ACTIVE` if yours differ |
+> | `alembic_add_azure_oid.py` | `TABLE = "users"` |
+> | `add_azure_oid.sql` | the word `users` in the 2 lines |
+>
+> Example: your table is `accounts` with columns `account_id`, `email_address` and no "active"
+> column → `USERS_TABLE = "accounts"`, `ID = "account_id"`, `EMAIL = "email_address"`, `ACTIVE = None`,
+> and `TABLE = "accounts"` in the migration.
 
 **2.4 Edit `backend/azure_sso.py`.** There are 3 places marked `CHANGE`:
 1. **Imports:** your `get_db` (the dependency that gives an async SQLAlchemy session) and the
    function your password login uses to create a token.
-2. **Table/columns:** your users table name, id, email and "is active" column.
+2. **Table/columns:** your users table name, id, email and "is active" column (see the box above).
 3. **`login_response`:** return **the same object your password login returns**, for example
    `{"access_token": ..., "token_type": "bearer"}`, or `{"token": ..., "user": {...}}`.
 
